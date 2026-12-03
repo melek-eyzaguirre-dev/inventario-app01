@@ -7,7 +7,7 @@ import { Producto } from '../model/producto.model';
   providedIn: 'root'
 })
 export class ProductoServicio {
-  private urlBase = 'http://localhost:8082/inventario-app/productos';
+  private urlBase = 'https://inventario-app01.onrender.com';
 
  constructor(private clienteHttp: HttpClient){}
 
