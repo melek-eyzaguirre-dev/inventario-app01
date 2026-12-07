@@ -1,41 +1,59 @@
-import { Component, inject } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { Component, inject, OnInit } from '@angular/core';
+import { Router } from '@angular/router';
 import { Producto } from '../model/producto.model';
 import { ProductoServicio } from '../servicios/producto.service';
-import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-producto-lista',
-  imports: [],
+  standalone: true,
+  imports: [CurrencyPipe],
   templateUrl: './producto-lista.html'
 })
-export class ProductoLista {
+export class ProductoLista implements OnInit {
   productos: Producto[] = [];
+  cargando: boolean = true;
+  mensajeExito: string = '';
 
   private productoServicio = inject(ProductoServicio);
   private enrutador = inject(Router);
 
-  ngOnInit(){
-    // Cargamos los productos
+  ngOnInit(): void {
     this.obtenerProductos();
   }
 
-  private obtenerProductos(): void{
+  private obtenerProductos(): void {
+    this.cargando = true;
     this.productoServicio.obtenerProductosLista().subscribe({
       next: (datos) => {
         this.productos = datos;
+        this.cargando = false;
       },
-      error: (error) => console.error("Error al obtener los productos", error)
+      error: (err) => {
+        console.error('Error al cargar productos:', err);
+        this.cargando = false;
+      }
     });
   }
 
-  editarProducto(id: number){
-    this.enrutador.navigate(['editar-producto', id]);
+  irAgregarProducto(): void {
+    this.enrutador.navigate(['/agregar-producto']);
   }
 
-  eliminarProducto(id: number){
-    this.productoServicio.eliminarProducto(id).subscribe({
-      next: (datos) => this.obtenerProductos(),
-      error: (error) => console.log('Error al eliminar producto: ', error)
+  editarProducto(id: number): void {
+    this.enrutador.navigate(['/editar-producto', id]);
+  }
+
+  eliminarProducto(producto: Producto): void {
+    const confirmado = confirm(`¿Seguro que deseas eliminar "${producto.descripcion}"?`);
+    if (!confirmado) return;
+
+    this.productoServicio.eliminarProducto(producto.idProducto).subscribe({
+      next: () => {
+        this.mensajeExito = `Producto "${producto.descripcion}" eliminado correctamente.`;
+        this.obtenerProductos();
+      },
+      error: (err) => console.error('Error al eliminar:', err)
     });
   }
 }
