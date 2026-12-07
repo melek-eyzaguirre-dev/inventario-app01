@@ -60,16 +60,13 @@ public class ProductoControlador {
         return ResponseEntity.ok(productoServicio.guardarProducto(producto));
     }
 
-    @DeleteMapping("/productos/{id}")
-    public ResponseEntity> eliminarProducto(@PathVariable Integer id) {
+@DeleteMapping("/productos/{id}")
+    public ResponseEntity<Void> eliminarProducto(@PathVariable Integer id) {
         Producto producto = productoServicio.buscarProductoPorId(id);
         if (producto == null) {
             return ResponseEntity.notFound().build();
         }
         productoServicio.eliminarProductoPorId(id);
         logger.info("Producto eliminado con ID: {}", id);
-        Map<String, Boolean> respuesta = new HashMap<>();
-        respuesta.put("eliminado", Boolean.TRUE);
-        return ResponseEntity.ok(respuesta);
+        return ResponseEntity.noContent().build();
     }
-}
