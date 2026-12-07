@@ -11,7 +11,12 @@ import java.util.List;
 
 @RestController
 @RequestMapping("inventario-app") // http://localhost:8080/inventario-app
-@CrossOrigin(origins = "http://localhost:4200") // Permite conexión desde Angular
+@CrossOrigin(origins = {
+    "http://localhost:4200",
+    "https://inventario-app01.pages.dev",
+    "https://app-inventario.jufeyzar.cl",
+    "https://inventario01.jufeyzar.cl"
+}) // Permite la conectar la aplicacion , ya local o en la nube
 public class ProductoControlador {
 
     private final IProductoServicio productoServicio;
