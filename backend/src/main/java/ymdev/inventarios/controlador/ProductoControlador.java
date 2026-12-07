@@ -14,13 +14,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("inventario-app")
-@CrossOrigin(origins = {
-    "http://localhost:4200",
-    "https://inventario-app01.pages.dev",
-    "https://app-inventario.jufeyzar.cl",
-    "https://inventario01.jufeyzar.cl",
-    "https://inventario-app01.jufeyzar.cl"
-})
+@CrossOrigin(origins = "*")
 public class ProductoControlador {
 
     private final IProductoServicio productoServicio;
@@ -54,9 +48,7 @@ public class ProductoControlador {
     }
 
     @PutMapping("/productos/{id}")
-    public ResponseEntity<Producto> actualizarProducto(
-            @PathVariable Integer id,
-            @RequestBody Producto productoRecibido) {
+    public ResponseEntity<Producto> actualizarProducto(@PathVariable Integer id, @RequestBody Producto productoRecibido) {
         Producto producto = productoServicio.buscarProductoPorId(id);
         if (producto == null) {
             return ResponseEntity.notFound().build();
