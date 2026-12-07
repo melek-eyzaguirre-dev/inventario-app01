@@ -1,42 +1,45 @@
-import { Component, inject } from '@angular/core';
-import { Producto } from '../model/producto.model';
-import { ActivatedRoute, Router } from '@angular/router';
-import { ProductoServicio } from '../servicios/producto.service';
+import { Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router } from '@angular/router';
+import { Producto } from '../model/producto.model';
+import { ProductoServicio } from '../servicios/producto.service';
 
 @Component({
   selector: 'app-editar-producto',
+  standalone: true,
   imports: [FormsModule],
   templateUrl: './editar-producto.html'
 })
-export class EditarProducto {
-  id!: number;
+export class EditarProducto implements OnInit {
   producto: Producto = new Producto();
-  private ruta = inject(ActivatedRoute);
+  id!: number;
+
   private productoServicio = inject(ProductoServicio);
+  private ruta = inject(ActivatedRoute);
   private enrutador = inject(Router);
 
-  ngOnInit(){
-    this.id = this.ruta.snapshot.params['id'];
+  ngOnInit(): void {
+    this.id = Number(this.ruta.snapshot.params['id']);
     this.productoServicio.obtenerProductoPorId(this.id).subscribe({
-      next: (datos) => this.producto = datos,
-      error: (error) => console.log('Error al obtener producto por id: ' , error)
+      next: (datos) => {
+        this.producto = datos;
+      },
+      error: (err) => console.error('Error al cargar el producto:', err)
     });
   }
 
-  onSubmit(){
+  onSubmit(): void {
     this.guardarProducto();
   }
 
-  guardarProducto(){
+  guardarProducto(): void {
     this.productoServicio.editarProducto(this.id, this.producto).subscribe({
-      next: (datos) => this.irListaProductos(),
-      error: (error) => console.log('Error al guardar producto existente: ' , error)
+      next: () => this.irProductoLista(),
+      error: (err) => console.error('Error al actualizar el producto:', err)
     });
   }
 
-  irListaProductos(){
+  irProductoLista(): void {
     this.enrutador.navigate(['/productos']);
   }
-  
 }
