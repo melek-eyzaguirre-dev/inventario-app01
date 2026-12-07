@@ -13,6 +13,7 @@ import { ProductoServicio } from '../servicios/producto.service';
 export class AgregarProducto {
   producto: Producto = new Producto();
   guardando: boolean = false;
+  errorMensaje: string = '';
 
   private productoServicio = inject(ProductoServicio);
   private enrutador = inject(Router);
@@ -22,10 +23,13 @@ export class AgregarProducto {
       return;
     }
     this.guardando = true;
+    this.errorMensaje = '';
+
     this.productoServicio.agregarProducto(this.producto).subscribe({
       next: () => this.irListaProductos(),
       error: (err) => {
-        console.error('Error al guardar:', err);
+        console.error('Error al guardar producto:', err);
+        this.errorMensaje = 'No se pudo guardar el producto. Verifica la conexión con el servidor.';
         this.guardando = false;
       }
     });
