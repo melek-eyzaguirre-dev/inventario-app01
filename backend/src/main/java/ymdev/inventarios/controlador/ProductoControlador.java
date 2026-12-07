@@ -8,9 +8,7 @@ import org.springframework.web.bind.annotation.*;
 import ymdev.inventarios.modelo.Producto;
 import ymdev.inventarios.servicio.IProductoServicio;
 
-import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 
 @RestController
 @RequestMapping("inventario-app")
@@ -60,7 +58,7 @@ public class ProductoControlador {
         return ResponseEntity.ok(productoServicio.guardarProducto(producto));
     }
 
-@DeleteMapping("/productos/{id}")
+    @DeleteMapping("/productos/{id}")
     public ResponseEntity<Void> eliminarProducto(@PathVariable Integer id) {
         Producto producto = productoServicio.buscarProductoPorId(id);
         if (producto == null) {
@@ -70,3 +68,4 @@ public class ProductoControlador {
         logger.info("Producto eliminado con ID: {}", id);
         return ResponseEntity.noContent().build();
     }
+}
