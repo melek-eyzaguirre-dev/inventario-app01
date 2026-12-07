@@ -13,6 +13,8 @@ import { ProductoServicio } from '../servicios/producto.service';
 export class EditarProducto implements OnInit {
   producto: Producto = new Producto();
   id!: number;
+  guardando: boolean = false;
+  errorMensaje: string = '';
 
   private productoServicio = inject(ProductoServicio);
   private ruta = inject(ActivatedRoute);
@@ -24,22 +26,31 @@ export class EditarProducto implements OnInit {
       next: (datos) => {
         this.producto = datos;
       },
-      error: (err) => console.error('Error al cargar el producto:', err)
+      error: (err) => {
+        console.error('Error al cargar producto:', err);
+        this.errorMensaje = 'No se encontró el producto solicitado.';
+      }
     });
   }
 
   onSubmit(): void {
-    this.guardarProducto();
-  }
+    if (!this.producto.descripcion?.trim() || this.producto.precio == null || this.producto.existencia == null) {
+      return;
+    }
+    this.guardando = true;
+    this.errorMensaje = '';
 
-  guardarProducto(): void {
     this.productoServicio.editarProducto(this.id, this.producto).subscribe({
-      next: () => this.irProductoLista(),
-      error: (err) => console.error('Error al actualizar el producto:', err)
+      next: () => this.irListaProductos(),
+      error: (err) => {
+        console.error('Error al actualizar producto:', err);
+        this.errorMensaje = 'No se pudieron guardar los cambios.';
+        this.guardando = false;
+      }
     });
   }
 
-  irProductoLista(): void {
+  irListaProductos(): void {
     this.enrutador.navigate(['/productos']);
   }
 }
